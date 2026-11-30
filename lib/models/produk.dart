@@ -1,20 +1,19 @@
+import 'exceptions.dart';
+
 abstract class Produk {
-  // Identitas produk tidak dapat diganti setelah dibuat.
   final String kode;
-// Method abstrak: wajib di-override oleh subclass.
-  double hitungPajak();
-  // Nama dan kategori sengaja dibuat public.
+
   String nama;
   String kategori;
 
-  // Harga dan stok disimpan sebagai field private.
+  String? catatan;
+  DateTime? waktuRestockTerakhir;
+
   double _harga;
   int _stok;
 
-  // Status ketersediaan mengikuti jumlah stok.
   bool get tersedia => _stok > 0;
 
-  // Constructor dasar untuk class turunan.
   Produk(
       this.kode,
       this.nama,
@@ -32,22 +31,17 @@ abstract class Produk {
     }
   }
 
-  // Named constructor: produk baru, stok awal 0 (redirection).
   Produk.baru(String kode, String nama, String kategori, double harga)
       : this(kode, nama, kategori, harga, 0);
 
-  // Named constructor: produk langsung di-restock (redirection).
   Produk.restok(
       String kode, String nama, String kategori, double harga, int stokAwal)
       : this(kode, nama, kategori, harga, stokAwal);
 
-  // Getter: membaca harga.
   double get harga => _harga;
 
-  // Getter: membaca stok.
   int get stok => _stok;
 
-  // Setter: mengubah harga dengan validasi.
   set harga(double nilai) {
     if (nilai < 0) {
       throw ArgumentError('Harga tidak boleh negatif');
@@ -56,35 +50,35 @@ abstract class Produk {
     _harga = nilai;
   }
 
-  // Menampilkan info produk (Pertemuan 3); di-override oleh ProdukMinuman.
+  double hitungPajak();
+
   String tampilkanInfo(String prefix) =>
       '$prefix$nama - Rp${_harga.toStringAsFixed(0)}';
 
-  // Menambah stok melalui method resmi.
   void tambahStok(int jumlah, [String? catatan]) {
     if (jumlah <= 0) {
       throw ArgumentError('Jumlah stok harus positif');
     }
 
     _stok += jumlah;
-
-    if (catatan != null) print('Catatan restok: $catatan');
+    waktuRestockTerakhir = DateTime.now();
+    if (catatan != null) this.catatan = catatan;
   }
 
-  // Mengurangi stok saat transaksi.
   void kurangiStok(int jumlah) {
     if (jumlah <= 0) {
       throw ArgumentError('Jumlah harus positif');
     }
 
     if (jumlah > _stok) {
-      throw StateError('Stok produk tidak mencukupi');
+      throw StokTidakCukupException(
+        'Stok $nama tidak cukup (tersedia: $_stok, diminta: $jumlah)',
+      );
     }
 
     _stok -= jumlah;
   }
 
-  // Mengatur diskon dalam persentase.
   void aturDiskon(double persen) {
     if (persen < 0 || persen > 100) {
       throw ArgumentError(
@@ -93,6 +87,5 @@ abstract class Produk {
     }
 
     _harga = _harga * (1 - persen / 100);
-
   }
 }

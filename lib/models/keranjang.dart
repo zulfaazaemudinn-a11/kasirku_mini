@@ -1,15 +1,14 @@
 
+import 'exceptions.dart';
 import 'produk.dart';
 import 'item_transaksi.dart';
 
 class Keranjang {
   final List<ItemTransaksi> _isi = [];
 
-  // Getter hanya-baca untuk daftar belanja.
   List<ItemTransaksi> get isi =>
       List.unmodifiable(_isi);
 
-  // Menambahkan produk ke keranjang.
   void tambah(
       Produk produk, {
         required int jumlah,
@@ -21,7 +20,7 @@ class Keranjang {
     }
 
     if (jumlah > produk.stok) {
-      throw StateError(
+      throw StokTidakCukupException('Stok ${produk.nama} tidak mencukupi');(
         'Stok ${produk.nama} tidak mencukupi',
       );
     }
@@ -34,10 +33,8 @@ class Keranjang {
     );
   }
 
-  // Menghitung jumlah baris item dalam keranjang.
   int get jumlahItem => _isi.length;
 
-  // Menghitung total belanja.
   double get totalHarga {
     double total = 0;
 
@@ -48,7 +45,6 @@ class Keranjang {
     return total;
   }
 
-  // Mengosongkan keranjang setelah transaksi berhasil.
   void kosongkan() {
     _isi.clear();
   }

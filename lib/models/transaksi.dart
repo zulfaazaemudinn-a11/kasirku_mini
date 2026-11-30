@@ -8,11 +8,9 @@ class Transaksi implements BisaDicetak {
   Transaksi(List<ItemTransaksi> items)
       : _items = List.unmodifiable(items);
 
-  // Getter hanya-baca.
   List<ItemTransaksi> get items =>
       List.unmodifiable(_items);
 
-  // Menghitung total seluruh item.
   double get totalHarga {
     double total = 0;
 
@@ -23,7 +21,6 @@ class Transaksi implements BisaDicetak {
     return total;
   }
 
-  // Implementasi interface BisaDicetak.
   @override
   String cetakStruk() {
     final buffer = StringBuffer();
