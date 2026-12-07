@@ -37,7 +37,7 @@ abstract class Produk {
   Produk.restok(
       String kode, String nama, String kategori, double harga, int stokAwal)
       : this(kode, nama, kategori, harga, stokAwal);
-
+  // ubah di branch fitur-diskon
   double get harga => _harga;
 
   int get stok => _stok;
