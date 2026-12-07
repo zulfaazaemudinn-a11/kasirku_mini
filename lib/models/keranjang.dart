@@ -1,4 +1,3 @@
-
 import 'exceptions.dart';
 import 'produk.dart';
 import 'item_transaksi.dart';
@@ -6,8 +5,7 @@ import 'item_transaksi.dart';
 class Keranjang {
   final List<ItemTransaksi> _isi = [];
 
-  List<ItemTransaksi> get isi =>
-      List.unmodifiable(_isi);
+  List<ItemTransaksi> get isi => List.unmodifiable(_isi);
 
   void tambah(
       Produk produk, {
@@ -20,7 +18,7 @@ class Keranjang {
     }
 
     if (jumlah > produk.stok) {
-      throw StokTidakCukupException('Stok ${produk.nama} tidak mencukupi');(
+      throw StokTidakCukupException(
         'Stok ${produk.nama} tidak mencukupi',
       );
     }

@@ -1,13 +1,18 @@
-
+import 'exceptions.dart';
 import 'keranjang.dart';
 import 'transaksi.dart';
 
 class Kasir {
   Transaksi layani(Keranjang keranjang) {
+    if (keranjang.isi.isEmpty) {
+      throw KeranjangKosongException(
+        'Keranjang masih kosong, tidak bisa checkout',
+      );
+    }
 
     for (final item in keranjang.isi) {
       if (item.jumlah > item.produk.stok) {
-        throw StateError(
+        throw StokTidakCukupException(
           'Stok ${item.produk.nama} tidak mencukupi',
         );
       }

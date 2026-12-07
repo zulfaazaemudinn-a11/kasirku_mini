@@ -1,15 +1,17 @@
-
 import 'item_transaksi.dart';
 import 'bisa_dicetak.dart';
 
 class Transaksi implements BisaDicetak {
+  // ID dibuat otomatis saat objek Transaksi dibuat.
+  final String idTransaksi =
+      'TRX${DateTime.now().millisecondsSinceEpoch}';
+
   final List<ItemTransaksi> _items;
 
   Transaksi(List<ItemTransaksi> items)
       : _items = List.unmodifiable(items);
 
-  List<ItemTransaksi> get items =>
-      List.unmodifiable(_items);
+  List<ItemTransaksi> get items => List.unmodifiable(_items);
 
   double get totalHarga {
     double total = 0;
@@ -25,7 +27,7 @@ class Transaksi implements BisaDicetak {
   String cetakStruk() {
     final buffer = StringBuffer();
 
-    buffer.writeln('=== STRUK TRANSAKSI ===');
+    buffer.writeln('=== STRUK: $idTransaksi ===');
 
     for (final item in _items) {
       buffer.writeln(
