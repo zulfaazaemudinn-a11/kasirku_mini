@@ -1,45 +1,70 @@
-import 'models/produk_makanan.dart';
-import 'models/keranjang.dart';
-import 'models/kasir.dart';
-import 'models/exceptions.dart';
+import 'package:flutter/material.dart';
+import 'models/models.dart';
+import 'screens/katalog_screen.dart';
+import 'screens/keranjang_screen.dart';
+import 'screens/riwayat_screen.dart';
+import 'services/katalog_service.dart';
 
-void main() {
-  final p1 = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 2);
-  try {
-    p1.tambahStok(-5);
-  } on ArgumentError catch (e) {
-    print('D1 ditolak: ${e.message}');
-  }
-  print('Stok: ${p1.stok}');          // 2 (tidak jadi -3)
-  print('Tersedia: ${p1.tersedia}');  // true
+void main() => runApp(const KasirKuMiniApp());
 
-  print('--- Checkout melebihi stok ---');
-  prosesCheckout(jumlah: 5); // gagal
-  print('--- Checkout wajar ---');
-  prosesCheckout(jumlah: 1); // berhasil
+class KasirKuMiniApp extends StatelessWidget {
+  const KasirKuMiniApp({super.key});
 
-  print('--- Null safety ---');
-  final produk = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 2);
-  print(produk.catatan ?? 'Belum ada catatan'); // Belum ada catatan
-  print(produk.waktuRestockTerakhir);           // null
-  produk.tambahStok(5, 'dari supplier');
-  print(produk.catatan);                        // dari supplier
-  print(produk.waktuRestockTerakhir);           // berisi DateTime
+  @override
+  Widget build(BuildContext context) =>
+      MaterialApp(home: const BerandaKasir());
 }
 
-void prosesCheckout({required int jumlah}) {
-  final produk = ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 2);
-  final keranjang = Keranjang();
+class BerandaKasir extends StatefulWidget {
+  const BerandaKasir({super.key});
 
-  try {
-    keranjang.tambah(produk, jumlah: jumlah);
-    final transaksi = Kasir().layani(keranjang);
-    print('Checkout berhasil, item: ${transaksi.items.length}');
-  } on StokTidakCukupException catch (e) {
-    print('Gagal: ${e.pesan}');
-  } on KeranjangKosongException catch (e) {
-    print('Gagal: ${e.pesan}');
-  } finally {
-    print('Proses checkout selesai diproses.');
+  @override
+  State<BerandaKasir> createState() => _BerandaKasirState();
+}
+
+class _BerandaKasirState extends State<BerandaKasir> {
+  final KatalogService _katalogService = KatalogService();
+  final Keranjang _keranjang = Keranjang();
+  final List<Transaksi> _riwayat = [];
+  int _tabTerpilih = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Data contoh sementara -- akan diganti "muat dari database" di Pertemuan 15
+    _katalogService
+        .tambahProduk(ProdukMakanan.restok('MKN001', 'Nasi Goreng', 15000, 20));
+    _katalogService.tambahProduk(
+        ProdukMinuman.restok('MNM001', 'Es Teh Manis', 5000, 30));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final layar = [
+      KatalogScreen(
+        katalogService: _katalogService,
+        keranjang: _keranjang,
+        onKeranjangBerubah: () => setState(() {}),
+      ),
+      KeranjangScreen(
+        keranjang: _keranjang,
+        onCheckoutBerhasil: (t) => setState(() => _riwayat.add(t)),
+      ),
+      RiwayatScreen(riwayat: _riwayat),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(index: _tabTerpilih, children: layar),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tabTerpilih,
+        onDestinationSelected: (i) => setState(() => _tabTerpilih = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.storefront), label: 'Katalog'),
+          NavigationDestination(
+              icon: Icon(Icons.shopping_cart), label: 'Keranjang'),
+          NavigationDestination(icon: Icon(Icons.history), label: 'Riwayat'),
+        ],
+      ),
+    );
   }
 }
